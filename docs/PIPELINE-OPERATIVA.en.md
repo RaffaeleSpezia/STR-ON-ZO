@@ -67,3 +67,37 @@ Unlike classic vibe coding, where the prompt evolves alongside code and often im
 With equal model and budget, compare end-to-end generalist work against a phase-and-milestone pipeline using the same model, then evaluate multi-agent coordination over independent milestones. Use identical requirements, blind tests and declared resources; measure quality, defects/rework, total duration including planning and integration, total cost/tokens, time to accepted deliverable and parallel scalability. Attribute any benefit to the methodology rather than merely to model intelligence only after controlled comparison.
 
 For STR, keep the preceding roadmap with/without HBM optimization comparison separate: a better product does not automatically imply a higher token rate. There is no universal guarantee; procedural overhead may exceed the benefit.
+
+## 6. Strategic planning, adaptive prediction and experience memory
+
+**Extension of 21 December 2026, proposed by Raffaele Spezia.** STR should not repeat the same prediction and expert management mistakes on every task. Preserve operational experience separately from predictor weights. The following is a research specification, not a demonstrated result.
+
+### Three coordinated levels
+
+1. **Strategic planning before inference:** a generalist AI (possibly different from Qwen) can analyze the entire roadmap and, given empirical statistics about the model's experts, produce a companion GPU memory plan in JSON: milestone, expected utility profile per (layer, expert), useful residents shared across phases, candidates to prepare for the following phase, estimated duration, confidence, cost and byte constraints. Do not invent semantic competencies for experts; the plan is a revisable prior, not a mandatory call list. Without reliable data, start with a generalist profile.
+2. **Neural predictor:** learns multi-horizon usage distributions from real traces, conditioned on roadmap, milestone and observed routing. Evaluate lightweight networks against a statistical prior and the previous predictor; predict the utility of a set over time, not necessarily every future ID. The M40 is a candidate for non-blocking prediction, not a requirement. Validate generalization to unseen tasks.
+3. **Parametric feedback controller:** adjusts operational configurations, not model weights. Candidate horizons, planning cadence, admission/eviction margin, minimum residency, hysteresis, protections, transient budget, copy/byte budget and minimum confidence. Observe victim re-misses, wasteful transfers, costs and phase changes. If thrashing increases, it may raise the threshold and stabilize the profile or evaluate a longer horizon; if the profile becomes obsolete or long-horizon prediction loses calibration, shorten the horizon or revert to generalist. Do not assume that extending the window always solves the problem. Bound changes, require sufficient observation windows, cooldown, rollback and measured net benefit against the control. Avoid oscillation and interference with actual routing.
+
+### Persistent experience memory
+
+Propose a compact local registry (e.g. SQLite for metadata and compressed/hash-addressed files for heavy traces; technology to be validated). Each record describes an actual test or replay, distinguishes provenance and records positive, negative or inconclusive outcomes. Do not turn failed attempts into universal rules: remember the conditions under which they failed as well.
+
+| Field | Contents |
+|---|---|
+| Identity and compatibility | Experience ID, model/tokenizer/weight hashes and precision, backend/version, HBM cache and budget, MTP, context, topology, predictor/policy version |
+| Descriptors | Work type, domain, milestone/phase, transition, observed duration, reference/hash of authorized roadmap and artifacts; optionally a compressed representation, no unauthorized private prompts |
+| Prediction and configuration | Initial prior, ranking/distributions per layer/expert and horizon, confidence, thresholds, windows, cooldown, budget and operational changes over time |
+| Observed outcome | Actual routes, accesses/misses, copy bytes/time, reused eviction victims, unused transfers, latency/overhead, model timings and quality/deliverable where measurable |
+| Decision | Reusable / review / reject / inconclusive, reasoning, comparable baseline, repetition count, uncertainty and timestamp |
+
+At the next milestone, retrieve compatible and similar experiences; select a **non-binding** initial prior and configuration based on actually observed benefit and reliability, then correct them using current telemetry. Expert IDs must not be assumed transferable to a different checkpoint. Invalidate or segregate profiles when model, quantization, backend, cache or conditions affecting validity change. Do not blindly reuse the fastest record or confuse correlation with causation. Retain failures and history; compact with deduplication and auditable aggregates without losing provenance. Back up and recover according to Nexus project policy, without storing secrets.
+
+The system can improve its **configuration and decisions** through memory even with fixed neural weights. Optional predictor retraining on additional traces with separate validation is a distinct process, not mandatory after every experience. Preserve versions and rollback; experience memory does not demonstrate learning in the weights of Qwen itself.
+
+### STR-C03-MEM: essential tests, first with causal replay
+
+- Compare on identical roadmap and routes: static policy, planner+predictor, adaptive controller without memory and with compatible prior experiences. Include the statistical-only baseline without ruling out a neural model. Separate training/calibration data from unseen test tasks; no future information at runtime. Also evaluate cold memory, recurring similar milestones, A→B→A, incorrect roadmaps and outdated profiles.
+- Previously archived experiences: the earlier M40 system was not adopted because gains were not robust; the A–E comparison and replay tests report eviction costs and unnecessary transfers. [Historical laboratory log](https://github.com/RaffaeleSpezia/qwen4-amd-instinct-mi50/tree/main/docs/colibri). Do not infer STR's efficacy from those results. With few independent examples, disclose limits and do not simulate the availability of missing data.
+- Metrics: net misses, victim re-misses, PCIe bytes/time per token and transition, HBM hits, controller cost/stability, total time to correct deliverable and tokens/s at equal quality. Replay does not demonstrate tokens/s; perform end-to-end measurement only after authorization and the Colibrì checkpoint, with isolation. Memory is useful only if it reduces unnecessary experimentation and total time without degradation.
+
+No new GPU activity during Astra's test; preserve the separately authorized pch24 development. Do not change Qwen's weights, router or precision. The aim is a flexible selector that accumulates experience, not a system that autonomously modifies the main network.
