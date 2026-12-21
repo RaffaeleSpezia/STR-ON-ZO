@@ -10,7 +10,7 @@
 
 🇬🇧 [Complete English documentation](README.md) · [English technical specification](docs/TECHNICAL-SPEC.en.md) · [English development directives](docs/DIRETTIVE-ASTRA.en.md)
 
-**Progetto sperimentale di Raffaele Spezia · 20 dicembre 2026 · stato: pianificato, non avviato.**
+**Progetto sperimentale di Raffaele Spezia · 20 dicembre 2026 · stato: progettazione e replay offline indipendenti autorizzati; integrazione GPU in attesa.**
 
 Nella documentazione tecnica e nei percorsi del repository usiamo anche la sigla breve **STR**.
 
@@ -24,7 +24,7 @@ La selezione degli esperti del modello rimane esatta e autoritativa. Un esperto 
 
 ## Ordine di lavoro vincolante
 
-STR è una **fase successiva** e distinta dalle ottimizzazioni Colibrì. Non avviare installazioni, addestramenti né benchmark STR e non modificare l'ordine dei lavori Colibrì. Prima completare/consolidare gli esperimenti esistenti, archiviare patch e risultati anche negativi e fissare una baseline riproducibile con pesi, driver, contesto, qualità, cache, MTP e backend espliciti. La fase STR si apre dopo il checkpoint conclusivo di Colibrì e conferma del proprietario. La documentazione è pronta; non sono dichiarati risultati STR.
+L'integrazione STR è una **fase successiva** e distinta dalle ottimizzazioni Colibrì. Il 21 dicembre il proprietario ha autorizzato in parallelo progettazione, prototipo separato e replay causale su CPU di pch24; i divieti sotto restano validi per l'integrazione GPU e ogni attività che interferisca con Astra. Non avviare installazioni, addestramenti né benchmark STR e non modificare l'ordine dei lavori Colibrì. Prima completare/consolidare gli esperimenti esistenti, archiviare patch e risultati anche negativi e fissare una baseline riproducibile con pesi, driver, contesto, qualità, cache, MTP e backend espliciti. La fase STR si apre dopo il checkpoint conclusivo di Colibrì e conferma del proprietario. La documentazione è pronta; non sono dichiarati risultati STR.
 
 ## Architettura
 
@@ -74,6 +74,8 @@ Nel precedente esperimento di Colibrì la mediana sui cinque prompt era 10,13 to
 
 ## Documenti
 
+- [Pipeline operativa: specializzazione per fase e metodo generale di sviluppo AI](docs/PIPELINE-OPERATIVA.md) — specifica del 21 dicembre, roadmap, milestone parallelizzabili e confronti controllati. [Traduzione inglese integrale](docs/PIPELINE-OPERATIVA.en.md).
+
 - [Specifiche e direttive operative per Astra](docs/DIRETTIVE-ASTRA.md) — **in attesa del completamento di Colibrì**.
 - [Proposta tecnica originale: cache predittiva, contesto, politica di ammissione, misure e piano P0–P4](docs/TECHNICAL-SPEC.it.md) — antecedente di STR, da preservare nella cronologia.
 - [Registro delle ottimizzazioni Colibrì](https://github.com/RaffaeleSpezia/qwen4-amd-instinct-mi50/blob/d999cc5b89871d983cdcc77877035dba99cae77d/docs/colibri/README.md) — baseline e storico.
@@ -83,6 +85,6 @@ Ogni esperimento STR avrà un numero, commit/diff isolato, raw log, comandi, con
 
 ## Origine e stato del progetto
 
-Questo repository autonomo è lo spazio di lavoro di riferimento di STR. Sono stati trasferiti il progetto bilingue, la specifica tecnica, le direttive e la copertina dalla [versione storica nel laboratorio Colibrì](https://github.com/RaffaeleSpezia/qwen4-amd-instinct-mi50/blob/d999cc5b89871d983cdcc77877035dba99cae77d/docs/str/README.md), preservata come archivio. Nessuna implementazione STR, nessun nuovo risultato sperimentale e nessun invio al manutentore upstream. Lo sviluppo rimane sospeso fino alla conclusione di Colibrì e alla conferma del proprietario.
+Questo repository autonomo è lo spazio di lavoro di riferimento di STR. Sono stati trasferiti il progetto bilingue, la specifica tecnica, le direttive e la copertina dalla [versione storica nel laboratorio Colibrì](https://github.com/RaffaeleSpezia/qwen4-amd-instinct-mi50/blob/d999cc5b89871d983cdcc77877035dba99cae77d/docs/str/README.md), preservata come archivio. Nessuna implementazione STR, nessun nuovo risultato sperimentale e nessun invio al manutentore upstream. Lo sviluppo offline indipendente è ora autorizzato; l'integrazione GPU rimane sospesa fino al checkpoint concordato di Colibrì e alle condizioni esplicite di non interferenza.
 
 [Licenza e attribuzioni](NOTICE.md).
