@@ -8,7 +8,7 @@
 
 **Italian name:** Specialista Temporaneo Reversibile, Orientato alle Necessità, Zero Oblio (Temporary Reversible Specialist, Oriented to Needs, Zero Oblivion).
 
-**Experimental project by Raffaele Spezia · 20 December 2026 · Status: planned, not started.**
+**Experimental project by Raffaele Spezia · 20 December 2026 · Status: independent offline design/replay authorized; GPU integration pending.**
 
 [Versione italiana](LEGGIMI.md) · We also use the short technical name **STR** in the documentation and repository paths. A “neural zone” here means the dynamically managed placement of expert weights across host RAM and GPU VRAM, not a change to the network architecture.
 
@@ -22,7 +22,7 @@ The original model's expert selection remains exact and authoritative. A non-res
 
 ## Mandatory order of work
 
-STR is a **subsequent phase**, distinct from Colibrì optimization. Do not start STR installations, training, or benchmarks, and do not change the order of the Colibrì work. First complete and consolidate the existing experiments, archive the patches and all results including negative ones, and establish a reproducible baseline with explicit weights, driver, context, quality, cache, MTP (multi-token prediction), and backend. The STR phase opens only after Colibrì's final checkpoint and the owner's confirmation. The documentation is ready; no STR results are claimed.
+STR integration is a **subsequent phase**, distinct from Colibrì optimization. On 21 December the owner authorized independent offline design, prototyping and causal CPU replay on pch24 in parallel; the restrictions below remain applicable to live GPU integration and work that could disturb Astra. Do not start STR installations, training, or benchmarks, and do not change the order of the Colibrì work. First complete and consolidate the existing experiments, archive the patches and all results including negative ones, and establish a reproducible baseline with explicit weights, driver, context, quality, cache, MTP (multi-token prediction), and backend. The STR phase opens only after Colibrì's final checkpoint and the owner's confirmation. The documentation is ready; no STR results are claimed.
 
 ## Architecture
 
@@ -72,6 +72,8 @@ In an earlier Colibrì experiment, the median visible-output throughput over fiv
 
 ## Documentation
 
+- [Explicit workflow pipeline, phase-aware residency and general AI development method](docs/PIPELINE-OPERATIVA.en.md) — full English specification of the 21 December extension; including parallel milestones and controlled experiments. [Italian original](docs/PIPELINE-OPERATIVA.md).
+
 - [Development directives for Astra](docs/DIRETTIVE-ASTRA.en.md) — **waiting for completion of Colibrì**.
 - [Full technical specification: predictive cache, context, admission policy, measurements, and P0–P4 test plan](docs/TECHNICAL-SPEC.en.md) — English translation of the original proposal that preceded STR.
 - [Colibrì optimization log](https://github.com/RaffaeleSpezia/qwen4-amd-instinct-mi50/blob/d999cc5b89871d983cdcc77877035dba99cae77d/docs/colibri/README.md) (Italian, with English abstract) — baseline and experimental history.
@@ -81,6 +83,6 @@ Every STR experiment will have an ID, isolated commit/diff, raw logs, commands, 
 
 ## Project origin and status
 
-This standalone repository is the canonical workspace for STR. It was initialized by migrating the bilingual concept, technical proposal, development directives and cover from the [Colibrì laboratory's historical snapshot](https://github.com/RaffaeleSpezia/qwen4-amd-instinct-mi50/blob/d999cc5b89871d983cdcc77877035dba99cae77d/docs/str/README.en.md). The historical source has been retained; no STR implementation, new benchmark results, or upstream submission is claimed. Development remains on hold until Colibrì is completed and the owner authorizes the start.
+This standalone repository is the canonical workspace for STR. It was initialized by migrating the bilingual concept, technical proposal, development directives and cover from the [Colibrì laboratory's historical snapshot](https://github.com/RaffaeleSpezia/qwen4-amd-instinct-mi50/blob/d999cc5b89871d983cdcc77877035dba99cae77d/docs/str/README.en.md). The historical source has been retained; no STR implementation, new benchmark results, or upstream submission is claimed. Independent offline development is now authorized; live GPU integration remains on hold until the agreed Colibrì checkpoint and explicit non-interference conditions.
 
 [Licence and attribution](NOTICE.md).
