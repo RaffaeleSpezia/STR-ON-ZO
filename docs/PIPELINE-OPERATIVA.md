@@ -66,3 +66,37 @@ A differenza del classico vibe coding, dove il prompt evolve insieme a codice e 
 A parità di modello e budget, confrontare generalista end-to-end con pipeline a fasi e milestone (stesso modello), poi coordinazione multi-agente su milestone indipendenti. Stessi requisiti, test ciechi e risorse dichiarate; misurare qualità, difetti/rework, durata totale inclusa pianificazione e integrazione, costo/token complessivi, tempo a deliverable accettato, scalabilità del parallelismo. Solo dopo un confronto attribuire eventuali benefici alla metodologia anziché alla sola intelligenza del modello. Per STR, mantenere separato il confronto del documento precedente fra roadmap con/senza ottimizzazione HBM; il miglior prodotto non implica automaticamente maggiori token/s. Nessuna garanzia universale: l'overhead della procedura può superare il beneficio.
 
 [Full English translation](PIPELINE-OPERATIVA.en.md).
+
+## 6. Pianificazione strategica, predittore adattivo e memoria delle esperienze
+
+**Estensione del 21 dicembre 2026, proposta di Raffaele Spezia.** STR non deve ripetere a ogni incarico gli stessi errori di previsione e di gestione degli esperti. Conservare esperienza operativa separatamente dai pesi del predittore. La seguente è una specifica di ricerca, non un risultato dimostrato.
+
+### Tre livelli coordinati
+
+1. **Pianificazione strategica prima dell'inferenza:** un'IA generalista (anche diversa da Qwen) può analizzare l'intera roadmap e, disponendo di statistiche empiriche degli esperti del modello, affiancarle un piano JSON per la memoria GPU: milestone, profilo di utilità prevista per (layer, expert), residui utili comuni fra fasi, candidati da preparare per la fase successiva, durata stimata, confidenza, costo e limiti in byte. Non inventare competenze semantiche degli esperti; il piano è un prior rivedibile, non una lista di chiamate obbligatorie. In assenza di dati affidabili partire da un profilo generalista.
+2. **Predittore neurale:** apprende distribuzioni d'uso a più orizzonti dalle tracce reali, condizionate dalla roadmap, dalla milestone e dal routing osservato. Valutare reti leggere, rispetto a prior statistico e predittore precedente; prevedere l'utilità di un insieme nel tempo, non necessariamente ogni ID futuro. La M40 è una candidata per la previsione senza blocco del decode, non un obbligo. Validare la capacità di generalizzare a compiti inediti.
+3. **Controllore parametrico a retroazione:** regola configurazioni operative, non i pesi del modello. Orizzonti candidati, cadenza dei piani, margine di ammissione/espulsione, permanenza minima, isteresi, protezioni, quota transitoria, budget di copie/byte e confidenza minima. Osserva ri-miss delle vittime, trasferimenti inutili, costi e cambi di fase. Se aumenta il thrashing può alzare la soglia e stabilizzare il profilo o valutare un orizzonte più lontano; se il profilo diventa obsoleto o la previsione lunga perde calibratura, accorciare l'orizzonte o ritornare generalista. Non assumere che allargare la finestra risolva sempre il problema. Cambi limitati, finestre sufficienti, cooldown, rollback e verifica del beneficio netto rispetto al controllo. Evitare oscillazioni e interferenze con il router reale.
+
+### Memoria persistente delle esperienze
+
+Si propone un registro locale compatto (ad esempio SQLite per metadati e file compressi/hash per tracce pesanti; tecnologia da validare). Ogni record descrive una prova reale o un replay, distingue la provenienza e registra esito positivo, negativo o inconcludente. Non trasformare tentativi falliti in regole universali: ricordare anche le condizioni in cui sono falliti.
+
+| Campo | Contenuto |
+|---|---|
+| Identità e compatibilità | ID esperienza, modello/tokenizer/hash dei pesi e precisione, backend/versione, cache/budget HBM, MTP, contesto, topologia, versione predittore/politica |
+| Descrittori | Tipo di lavoro, dominio, milestone/fase, transizione, durata osservata, riferimento/hash roadmap e artefatti autorizzati; eventualmente rappresentazione compressa, senza prompt privati non autorizzati |
+| Previsione e configurazione | Prior iniziale, ranking/distribuzioni per layer/esperto e orizzonte, confidenza, soglie, finestre, cooldown, budget e modifiche operative nel tempo |
+| Esito osservato | Rotte effettive, accessi/miss, copie/byte/tempo, vittime riutilizzate, trasferimenti non usati, latenza/overhead, tempi del modello e qualità/deliverable quando misurabili |
+| Decisione | Riutilizzabile / da rivedere / scartato / inconcludente, motivazione, baseline confrontabile, numero di repliche, incertezze e timestamp |
+
+Alla prossima milestone, cercare esperienze compatibili e simili, selezionare un prior e configurazione iniziale **non vincolanti** in base a benefici realmente osservati e affidabilità, e correggerli con la telemetria corrente. Gli ID esperto non sono trasferibili a un checkpoint differente per presunzione. Invalidare o separare profili al cambio di modello, quantizzazione, backend, cache o condizioni che ne alterano la validità. Non riusare ciecamente il record più veloce né confondere correlazione e causalità. Conservare fallimenti e cronologia; compattare per deduplicazione e aggregati auditabili, senza perdere la provenienza. Backup e recupero secondo le regole del progetto Nexus, senza salvare segreti.
+
+Il sistema può migliorare la **configurazione e le decisioni** tramite memoria anche a pesi neurali fissi. L'eventuale riaddestramento del predittore, con nuove tracce e validazione separata, è un processo distinto, non obbligatorio per ogni esperienza. Mantenerne versioni e rollback; la memoria di esperienza non è una dimostrazione di apprendimento nei pesi del modello Qwen.
+
+### STR-C03-MEM: prove essenziali, prima in replay causale
+
+- Confrontare sulla stessa roadmap e rotte: politica statica, pianificatore+predittore, controllore adattivo senza memoria e con memoria compatibile di esperienze precedenti. Includere il solo metodo statistico come baseline, senza escludere il modello neurale. Separare i dati di addestramento e calibrazione dai compiti di test non visti; assenza di dati futuri in esecuzione. Verificare anche la memoria fredda e la ricorrenza di milestone simili, A→B→A, roadmap errata e profili obsoleti.
+- Prime esperienze già archiviate: vecchia M40 non adottata perché guadagni non robusti; il confronto A–E e i replay riportano costi di espulsione e trasferimenti inutili. [Registro storico del laboratorio](https://github.com/RaffaeleSpezia/qwen4-amd-instinct-mi50/tree/main/docs/colibri). Non dedurre da quei dati l'efficacia di STR. Con pochi esempi indipendenti, rilevare i limiti e non simulare disponibilità di dati mancanti.
+- Metriche: miss netti, ri-miss vittime, byte/tempo PCIe per token e transizione, hit HBM, costo e stabilità del controllore, tempo totale al deliverable corretto e token/s a pari qualità. Il replay non dimostra tok/s: misurare end-to-end soltanto dopo autorizzazione e checkpoint Colibrì, in isolamento. La memoria è utile soltanto se riduce tentativi inutili e tempo complessivo senza degrado.
+
+Nessuna nuova attività sulla GPU durante la prova di Astra; mantenere lo sviluppo indipendente già autorizzato su pch24. Non cambiare pesi, router o precisione Qwen. L'obiettivo è un selezionatore elastico che accumula esperienza, non un sistema che modifica autonomamente la rete principale.
